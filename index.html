@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Piece – Spin Your Destiny</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Cinzel+Decorative:wght@700&family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5c842;
+    --red: #e8372a;
+    --navy: #0a0f2e;
+    --ocean: #0d2a4a;
+    --teal: #00c8b4;
+    --cream: #fdf5dc;
+    --glow: #ff9900;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    font-family: 'Exo 2', sans-serif;
+    color: var(--cream);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(0,80,160,0.3) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(200,50,0,0.2) 0%, transparent 50%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E");
+  }
+
+  header {
+    text-align: center;
+    padding: 30px 20px 10px;
+    position: relative;
+  }
+
+  .title-main {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.6rem, 5vw, 3.2rem);
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(245,200,66,0.6), 2px 2px 0 #8b5000;
+    letter-spacing: 3px;
+  }
+
+  .title-sub {
+    font-family: 'Pirata One', cursive;
+    font-size: clamp(1rem, 3vw, 1.6rem);
+    color: #ff6b35;
+    letter-spacing: 6px;
+    margin-top: 4px;
+    text-shadow: 0 0 12px rgba(255,107,53,0.5);
+  }
+
+  .imu-banner {
+    margin: 8px auto;
+    font-size: 0.85rem;
+    color: rgba(255,200,100,0.7);
+    letter-spacing: 2px;
+    font-style: italic;
+  }
+
+  /* ─── STAGE ─── */
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 16px 40px;
+  }
+
+  .step-label {
+    font-family: 'Pirata One', cursive;
+    font-size: 1.1rem;
+    color: var(--teal);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+
+  .spin-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.1rem, 3.5vw, 1.8rem);
+    color: var(--gold);
+    text-align: center;
+    text-shadow: 0 0 15px rgba(245,200,66,0.4);
+    margin-bottom: 4px;
+  }
+
+  /* ─── WHEEL CONTAINER ─── */
+  .wheel-wrap {
+    position: relative;
+    width: min(420px, 90vw);
+    height: min(420px, 90vw);
+    filter: drop-shadow(0 0 40px rgba(245,200,66,0.3));
+  }
+
+  canvas#wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+
+  .pointer {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 18px solid transparent;
+    border-right: 18px solid transparent;
+    border-top: 40px solid var(--gold);
+    filter: drop-shadow(0 0 8px var(--gold));
+    z-index: 10;
+  }
+
+  .wheel-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 60px; height: 60px;
+    background: radial-gradient(circle, #fff8e1 0%, #f5c842 60%, #8b5000 100%);
+    border-radius: 50%;
+    border: 4px solid #fff;
+    box-shadow: 0 0 20px rgba(245,200,66,0.8);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    cursor: pointer;
+  }
+
+  /* ─── SPIN BUTTON ─── */
+  .btn-spin {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 1.1rem;
+    padding: 14px 44px;
+    background: linear-gradient(135deg, #e8372a 0%, #ff6b35 50%, #e8372a 100%);
+    color: #fff;
+    border: 3px solid var(--gold);
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.6);
+    box-shadow: 0 0 25px rgba(232,55,42,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-spin:hover:not(:disabled) {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px rgba(232,55,42,0.8), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+
+  .btn-spin:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ─── RESULT CARD ─── */
+  .result-card {
+    width: min(460px, 94vw);
+    background: linear-gradient(135deg, rgba(13,42,74,0.95) 0%, rgba(10,15,46,0.98) 100%);
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 0 30px rgba(245,200,66,0.2), inset 0 0 60px rgba(0,200,180,0.03);
+    display: none;
+    animation: fadeSlide 0.5s ease;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-card.visible { display: block; }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(245,200,66,0.15);
+    font-size: 0.95rem;
+  }
+
+  .result-row:last-child { border-bottom: none; }
+
+  .result-key {
+    color: var(--teal);
+    font-weight: 600;
+    letter-spacing: 1px;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+  }
+
+  .result-val {
+    color: var(--cream);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-align: right;
+    max-width: 60%;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .badge-gold  { background: linear-gradient(90deg,#8b5000,#f5c842,#8b5000); color:#000; }
+  .badge-red   { background: linear-gradient(90deg,#e8372a,#ff6b35); color:#fff; }
+  .badge-teal  { background: linear-gradient(90deg,#006655,#00c8b4); color:#fff; }
+  .badge-purple{ background: linear-gradient(90deg,#4a0080,#9b30ff); color:#fff; }
+  .badge-blue  { background: linear-gradient(90deg,#003380,#3399ff); color:#fff; }
+  .badge-green { background: linear-gradient(90deg,#004d00,#33cc33); color:#fff; }
+
+  /* ─── STAT BAR ─── */
+  .stat-bar-wrap { margin: 4px 0; }
+  .stat-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: rgba(253,245,220,0.7);
+    margin-bottom: 3px;
+  }
+
+  .stat-bar {
+    height: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .stat-bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s cubic-bezier(0.25,1,0.5,1);
+  }
+
+  /* ─── PROGRESS STEPS ─── */
+  .progress-wrap {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 10px 0;
+  }
+
+  .prog-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 2px solid rgba(245,200,66,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    color: rgba(253,245,220,0.4);
+    transition: all 0.4s;
+    font-family: 'Pirata One', cursive;
+  }
+
+  .prog-dot.done {
+    border-color: var(--gold);
+    background: rgba(245,200,66,0.15);
+    color: var(--gold);
+    box-shadow: 0 0 10px rgba(245,200,66,0.3);
+  }
+
+  .prog-dot.active {
+    border-color: var(--teal);
+    background: rgba(0,200,180,0.15);
+    color: var(--teal);
+    animation: pulse 1.2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 6px rgba(0,200,180,0.4); }
+    50%      { box-shadow: 0 0 18px rgba(0,200,180,0.8); }
+  }
+
+  /* ─── FINAL CARD ─── */
+  .final-card {
+    width: min(500px, 94vw);
+    background: linear-gradient(135deg, rgba(20,8,40,0.97) 0%, rgba(10,15,46,0.98) 100%);
+    border: 3px solid var(--gold);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 0 60px rgba(245,200,66,0.3);
+    display: none;
+    animation: fadeSlide 0.7s ease;
+  }
+
+  .final-card.visible { display: block; }
+
+  .final-title {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 1.4rem;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 18px;
+    text-shadow: 0 0 20px rgba(245,200,66,0.5);
+  }
+
+  .final-divider {
+    border: none;
+    border-top: 1px solid rgba(245,200,66,0.3);
+    margin: 12px 0;
+  }
+
+  .section-header {
+    font-family: 'Pirata One', cursive;
+    font-size: 1rem;
+    color: var(--teal);
+    letter-spacing: 2px;
+    margin: 14px 0 6px;
+  }
+
+  .restart-btn {
+    display: block;
+    margin: 24px auto 0;
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: 0.95rem;
+    padding: 12px 36px;
+    background: linear-gradient(135deg, #0d4a3a, #00c8b4);
+    color: #fff;
+    border: 2px solid var(--teal);
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    box-shadow: 0 0 20px rgba(0,200,180,0.3);
+  }
+
+  .restart-btn:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 35px rgba(0,200,180,0.6);
+  }
+
+  /* ─── RESULT HIGHLIGHT ─── */
+  .spin-result-banner {
+    font-family: 'Pirata One', cursive;
+    font-size: 1.5rem;
+    color: #fff;
+    text-align: center;
+    padding: 10px 0 4px;
+    text-shadow: 0 0 20px currentColor;
+    animation: resultPop 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes resultPop {
+    from { transform: scale(0.5); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .confetti-wrap {
+    pointer-events: none;
+    position: fixed; inset: 0;
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 10px;
+    opacity: 0;
+    animation: confettiFall 2.5s ease-in forwards;
+  }
+
+  @keyframes confettiFall {
+    0%   { opacity: 1; top: -10px; }
+    100% { opacity: 0; top: 105vh; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confetti-wrap" id="confetti"></div>
+
+<header>
+  <div class="title-main">⚓ SPIN YOUR DESTINY ⚓</div>
+  <div class="title-sub">One Piece Universe</div>
+  <div class="imu-banner">★ Defeat Imu — Your Journey Begins Here ★</div>
+</header>
+
+<div class="stage" id="stage">
+
+  <!-- Progress dots -->
+  <div class="progress-wrap" id="progressDots"></div>
+
+  <div class="step-label" id="stepLabel">SPIN 1 OF 10</div>
+  <div class="spin-title" id="spinTitle">Where Are You Born?</div>
+
+  <!-- Wheel -->
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="500" height="500"></canvas>
+    <div class="wheel-center" id="wheelCenter">☠</div>
+  </div>
+
+  <button class="btn-spin" id="spinBtn" onclick="doSpin()">SPIN THE WHEEL</button>
+
+  <!-- Live result -->
+  <div id="spinResultBanner" class="spin-result-banner" style="display:none"></div>
+  <div class="result-card" id="resultCard"></div>
+
+</div>
+
+<!-- Final Summary -->
+<div class="final-card" id="finalCard" style="display:none">
+  <div class="final-title">⚔️ YOUR ONE PIECE CHARACTER ⚔️</div>
+  <div id="finalBody"></div>
+  <button class="restart-btn" onclick="restart()">🔄 Spin Again</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════════════════════
+const SPINS = [
+  {
+    id: 'born',
+    title: 'Where Are You Born?',
+    label: 'Existence',
+    segments: [
+      { text: 'Born in East Blue',   color: '#1e90ff', emoji: '🌊' },
+      { text: 'Born in West Blue',   color: '#00b4d8', emoji: '🌊' },
+      { text: 'Born in North Blue',  color: '#0077b6', emoji: '❄' },
+      { text: 'Born in South Blue',  color: '#48cae4', emoji: '🌴' },
+      { text: 'Born in Grand Line',  color: '#e63946', emoji: '⚓' },
+      { text: 'Born in New World',   color: '#f4a261', emoji: '🔥' },
+      { text: 'Born in Skypiea',     color: '#a8dadc', emoji: '☁' },
+      { text: 'Born in Fishman Is.', color: '#2ec4b6', emoji: '🐟' },
+    ]
+  },
+  {
+    id: 'occupation',
+    title: 'Your Occupation',
+    label: 'Occupation',
+    segments: [
+      { text: 'Pirate',         color: '#e63946', emoji: '☠' },
+      { text: 'Marine',         color: '#457b9d', emoji: '⚓' },
+      { text: 'Revolutionary',  color: '#e9c46a', emoji: '✊' },
+      { text: 'Warlord',        color: '#9b2226', emoji: '⚔' },
+      { text: 'Bounty Hunter',  color: '#f4a261', emoji: '💰' },
+      { text: 'Scientist',      color: '#a8dadc', emoji: '🧪' },
+      { text: 'Merchant',       color: '#2ec4b6', emoji: '🪙' },
+      { text: 'Sky Knight',     color: '#9d4edd', emoji: '🛡' },
+      { text: 'Cipher Pol',     color: '#480ca8', emoji: '🕵' },
+      { text: 'Yonko Crew',     color: '#e01e37', emoji: '👑' },
+    ]
+  },
+  {
+    id: 'race',
+    title: 'Your Race',
+    label: 'Race',
+    segments: [
+      { text: 'Human',          color: '#f4a261', emoji: '🧑' },
+      { text: 'Fishman',        color: '#0096c7', emoji: '🐠' },
+      { text: 'Mink',           color: '#a7c957', emoji: '🦊' },
+      { text: 'Giant',          color: '#6a4c93', emoji: '🗿' },
+      { text: 'Dwarf (Tontatta)',color: '#f72585', emoji: '🌸' },
+      { text: 'Lunarian',       color: '#e9c46a', emoji: '🌑' },
+      { text: 'Skypiean',       color: '#90e0ef', emoji: '🪽' },
+      { text: 'Merfolk',        color: '#52b788', emoji: '🧜' },
+      { text: 'Cyborg',         color: '#adb5bd', emoji: '🤖' },
+      { text: 'Oni',            color: '#e63946', emoji: '👹' },
+    ]
+  },
+  {
+    id: 'dfUser',
+    title: 'Devil Fruit User?',
+    label: 'Devil Fruit?',
+    segments: [
+      { text: 'YES – Devil Fruit User!', color: '#9b2226', emoji: '😈', value: true },
+      { text: 'NO  – Sea Swimmer',       color: '#457b9d', emoji: '🌊', value: false },
+      { text: 'YES – Devil Fruit User!', color: '#e01e37', emoji: '😈', value: true },
+      { text: 'NO  – Sea Swimmer',       color: '#1d3557', emoji: '🌊', value: false },
+      { text: 'YES – Devil Fruit User!', color: '#7b2d8b', emoji: '😈', value: true },
+      { text: 'NO  – Sea Swimmer',       color: '#023e8a', emoji: '🌊', value: false },
+    ]
+  },
+  {
+    id: 'dfType',
+    title: 'Type of Devil Fruit',
+    label: 'Fruit Type',
+    segments: [
+      { text: 'Paramecia',  color: '#e9c46a', emoji: '✨' },
+      { text: 'Logia',      color: '#2ec4b6', emoji: '🌪' },
+      { text: 'Zoan',       color: '#a7c957', emoji: '🐉' },
+      { text: 'Ancient Zoan',    color: '#6a4c93', emoji: '🦕' },
+      { text: 'Mythical Zoan',   color: '#f72585', emoji: '🐉' },
+      { text: 'Special Paramecia', color: '#f4a261', emoji: '⚡' },
+    ]
+  },
+  {
+    id: 'hakiUser',
+    title: 'Haki User?',
+    label: 'Haki?',
+    segments: [
+      { text: 'All 3 Haki!',         color: '#ffd60a', emoji: '👑', value: 3 },
+      { text: '2 out of 3 Haki',     color: '#f4a261', emoji: '⚔', value: 2 },
+      { text: '1 Haki only',         color: '#a8dadc', emoji: '💫', value: 1 },
+      { text: 'No Haki',             color: '#457b9d', emoji: '❌', value: 0 },
+      { text: 'All 3 Haki!',         color: '#e9c46a', emoji: '👑', value: 3 },
+      { text: '2 out of 3 Haki',     color: '#e63946', emoji: '⚔', value: 2 },
+      { text: '1 Haki only',         color: '#9b2226', emoji: '💫', value: 1 },
+    ]
+  },
+  {
+    id: 'hakiTypes',
+    title: 'Which Haki Types?',
+    label: 'Haki Types',
+    segments: [
+      { text: 'Observation + Armament', color: '#48cae4', emoji: '👁⚔', value: ['Observation','Armament'] },
+      { text: 'Conqueror + Armament',   color: '#e63946', emoji: '👑⚔', value: ['Conqueror','Armament'] },
+      { text: 'Conqueror + Observation',color: '#ffd60a', emoji: '👑👁', value: ['Conqueror','Observation'] },
+    ]
+  },
+  {
+    id: 'dfState',
+    title: 'Devil Fruit Mastery',
+    label: 'DF Mastery',
+    segments: [
+      { text: 'Beginner',       color: '#457b9d', emoji: '🌱' },
+      { text: 'Trained',        color: '#2ec4b6', emoji: '💪' },
+      { text: 'Proficient',     color: '#a7c957', emoji: '⚡' },
+      { text: 'Advanced',       color: '#f4a261', emoji: '🔥' },
+      { text: 'Awakened',       color: '#9b2226', emoji: '💥' },
+      { text: 'Fully Awakened', color: '#ffd60a', emoji: '🌟' },
+    ]
+  },
+  {
+    id: 'hakiState',
+    title: 'Haki Mastery Level',
+    label: 'Haki Mastery',
+    segments: [
+      { text: 'Beginner',            color: '#457b9d', emoji: '🌱' },
+      { text: 'Trained',             color: '#2ec4b6', emoji: '💪' },
+      { text: 'Proficient',          color: '#a7c957', emoji: '⚡' },
+      { text: 'Advanced',            color: '#f4a261', emoji: '🔥' },
+      { text: 'Supreme (Ryou)',       color: '#e63946', emoji: '🔴' },
+      { text: 'Conqueror Coating',   color: '#ffd60a', emoji: '👑' },
+    ]
+  },
+  {
+    id: 'stats',
+    title: 'Your Power Stats',
+    label: 'Stats',
+    segments: [
+      { text: 'Balanced Fighter',     color: '#2ec4b6', emoji: '⚖',  stats: { str:60, spd:60, iq:60, dur:60, sta:60 } },
+      { text: 'Speed Demon',          color: '#f4a261', emoji: '💨',  stats: { str:55, spd:95, iq:65, dur:50, sta:75 } },
+      { text: 'Tank Brawler',         color: '#9b2226', emoji: '🪨',  stats: { str:90, spd:40, iq:45, dur:95, sta:85 } },
+      { text: 'Genius Tactician',     color: '#9d4edd', emoji: '🧠',  stats: { str:50, spd:65, iq:99, dur:55, sta:60 } },
+      { text: 'Glass Cannon',         color: '#e01e37', emoji: '💣',  stats: { str:98, spd:70, iq:55, dur:30, sta:55 } },
+      { text: 'Endurance Beast',      color: '#457b9d', emoji: '🛡',  stats: { str:70, spd:55, iq:60, dur:88, sta:98 } },
+      { text: 'Legendary Warrior',    color: '#ffd60a', emoji: '⚔',  stats: { str:88, spd:85, iq:80, dur:85, sta:90 } },
+      { text: 'Monster Rookie',       color: '#a7c957', emoji: '🌟',  stats: { str:75, spd:78, iq:70, dur:72, sta:80 } },
+    ]
+  },
+  // ── PIRATE: Bounty ──
+  {
+    id: 'bounty',
+    title: '💰 Your Bounty!',
+    label: 'Bounty',
+    segments: [
+      { text: '50,000,000',    color: '#e63946', emoji: '💰', value: 50000000,   tier: 'East Blue Rookie' },
+      { text: '100,000,000',   color: '#f4a261', emoji: '💰', value: 100000000,  tier: 'Known Pirate' },
+      { text: '300,000,000',   color: '#e9c46a', emoji: '💰', value: 300000000,  tier: 'Super Rookie' },
+      { text: '500,000,000',   color: '#a7c957', emoji: '💰', value: 500000000,  tier: 'Warlord-Class' },
+      { text: '800,000,000',   color: '#2ec4b6', emoji: '💰', value: 800000000,  tier: 'Yonko Commander' },
+      { text: '1,000,000,000', color: '#9d4edd', emoji: '💰', value: 1000000000, tier: 'Billionaire Threat' },
+      { text: '1,500,000,000', color: '#f72585', emoji: '💰', value: 1500000000, tier: 'Right Hand Class' },
+      { text: '2,000,000,000+',color: '#ffd60a', emoji: '💰', value: 2000000000, tier: 'Yonko-Level Threat' },
+    ]
+  },
+  // ── MARINE: Rank ──
+  {
+    id: 'marineRank',
+    title: '⚓ Your Marine Rank!',
+    label: 'Marine Rank',
+    segments: [
+      { text: 'Seaman Recruit',   color: '#457b9d', emoji: '⚓', value: 1,  tier: 'Entry Level' },
+      { text: 'Petty Officer',    color: '#2196f3', emoji: '⚓', value: 2,  tier: 'Junior Marine' },
+      { text: 'Lieutenant',       color: '#0288d1', emoji: '⚓', value: 3,  tier: 'Field Officer' },
+      { text: 'Commander',        color: '#01579b', emoji: '⚓', value: 4,  tier: 'Base Commander' },
+      { text: 'Captain',          color: '#00b4d8', emoji: '🎖', value: 5,  tier: 'Ship Captain' },
+      { text: 'Commodore',        color: '#48cae4', emoji: '🎖', value: 6,  tier: 'Senior Captain' },
+      { text: 'Rear Admiral',     color: '#90e0ef', emoji: '⭐', value: 7,  tier: 'High Command' },
+      { text: 'Vice Admiral',     color: '#f4a261', emoji: '⭐', value: 8,  tier: 'Elite Soldier' },
+      { text: 'Admiral',          color: '#e63946', emoji: '⭐', value: 9,  tier: 'God-Tier Marine' },
+      { text: 'Fleet Admiral',    color: '#ffd60a', emoji: '👑', value: 10, tier: 'Supreme Commander' },
+    ]
+  },
+  // ── OTHERS: Position / Role ──
+  {
+    id: 'rolePosition',
+    title: '🗂 Your Role & Position!',
+    label: 'Position',
+    segments: [
+      { text: 'Foot Soldier',       color: '#6c757d', emoji: '🗡', value: 1,  tier: 'Low Rank' },
+      { text: 'Scout / Spy',        color: '#457b9d', emoji: '🕵', value: 2,  tier: 'Operative' },
+      { text: 'Squad Leader',       color: '#2ec4b6', emoji: '🪖', value: 3,  tier: 'Small Unit Leader' },
+      { text: 'Officer',            color: '#a7c957', emoji: '⚔', value: 4,  tier: 'Mid Rank' },
+      { text: 'Executive',          color: '#f4a261', emoji: '🎖', value: 5,  tier: 'High Officer' },
+      { text: 'Right-Hand Man',     color: '#e63946', emoji: '🔥', value: 6,  tier: 'Second-in-Command' },
+      { text: 'Leader',             color: '#9d4edd', emoji: '👑', value: 7,  tier: 'Organization Head' },
+      { text: 'Legendary Figure',   color: '#ffd60a', emoji: '🌟', value: 8,  tier: 'Living Legend' },
+    ]
+  },
+  // ── POWER RANK (for all) ──
+  {
+    id: 'powerRank',
+    title: '⚡ Your Power Rank!',
+    label: 'Power Rank',
+    segments: [
+      { text: 'D-Rank',  color: '#6c757d', emoji: '🌱', value: 1, desc: 'Civilian Level – barely a threat' },
+      { text: 'C-Rank',  color: '#457b9d', emoji: '⚔',  value: 2, desc: 'Average Marine / Weak Pirate' },
+      { text: 'B-Rank',  color: '#2ec4b6', emoji: '💪',  value: 3, desc: 'Capable Fighter – notable threat' },
+      { text: 'A-Rank',  color: '#a7c957', emoji: '🔥',  value: 4, desc: 'Elite Warrior – famous fighter' },
+      { text: 'S-Rank',  color: '#f4a261', emoji: '⚡',  value: 5, desc: 'Warlord / Vice Admiral Class' },
+      { text: 'SS-Rank', color: '#e63946', emoji: '💥',  value: 6, desc: 'Admiral / Yonko Commander Class' },
+      { text: 'SSS-Rank',color: '#ffd60a', emoji: '👑',  value: 7, desc: 'Yonko / Fleet Admiral Class' },
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════════
+let spinIndex = 0;
+let spinning = false;
+let currentAngle = 0;
+let results = {};
+let activeSpin = null; // current SPINS entry being shown
+let spinSequence = []; // ordered indices into SPINS
+
+// Build spin sequence based on previous results
+function buildSequence() {
+  // 0=born, 1=occ, 2=race, 3=dfUser, 4=dfType(conditional), 5=hakiUser,
+  // 6=hakiTypes(conditional-2haki), 7=dfState(conditional), 8=hakiState(conditional), 9=stats
+  return [0,1,2,3]; // first 4 always, then dynamic
+}
+
+let currentSpinDef = null;
+
+// ═══════════════════════════════════════════════════════════════
+//  WHEEL DRAWING
+// ═══════════════════════════════════════════════════════════════
+const canvas = document.getElementById('wheel');
+const ctx = canvas.getContext('2d');
+const SIZE = 500;
+const CX = SIZE / 2, CY = SIZE / 2, R = SIZE / 2 - 6;
+
+function drawWheel(def, angle) {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  const segs = def.segments;
+  const arc = (2 * Math.PI) / segs.length;
+
+  // outer ring glow
+  ctx.save();
+  ctx.shadowColor = '#f5c842';
+  ctx.shadowBlur = 24;
+  ctx.beginPath();
+  ctx.arc(CX, CY, R + 4, 0, 2 * Math.PI);
+  ctx.strokeStyle = '#f5c842';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.restore();
+
+  segs.forEach((seg, i) => {
+    const start = angle + i * arc;
+    const end   = start + arc;
+
+    // slice
+    ctx.beginPath();
+    ctx.moveTo(CX, CY);
+    ctx.arc(CX, CY, R, start, end);
+    ctx.closePath();
+    ctx.fillStyle = seg.color;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // alternating inner arc highlight
+    if (i % 2 === 0) {
+      ctx.beginPath();
+      ctx.moveTo(CX, CY);
+      ctx.arc(CX, CY, R - 8, start, end);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.07)';
+      ctx.fill();
+    }
+
+    // text
+    ctx.save();
+    ctx.translate(CX, CY);
+    ctx.rotate(start + arc / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#fff';
+    ctx.font = `bold ${segs.length > 8 ? 11 : 13}px "Exo 2", sans-serif`;
+    ctx.shadowColor = 'rgba(0,0,0,0.8)';
+    ctx.shadowBlur = 4;
+
+    const lines = wrapText(seg.emoji + ' ' + seg.text, 150);
+    const lineH = 16;
+    lines.forEach((ln, li) => {
+      ctx.fillText(ln, R - 14, -((lines.length - 1) * lineH / 2) + li * lineH + 5);
+    });
+    ctx.restore();
+  });
+}
+
+function wrapText(str, maxLen) {
+  // simple: if > 18 chars, split by last space before midpoint
+  if (str.length <= 18) return [str];
+  const mid = Math.floor(str.length / 2);
+  const sp = str.lastIndexOf(' ', mid);
+  if (sp < 0) return [str];
+  return [str.slice(0, sp), str.slice(sp + 1)];
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  SPIN LOGIC
+// ═══════════════════════════════════════════════════════════════
+function getNextSpinDef() {
+  const seq = getSpinId();
+  return SPINS.find(s => s.id === seq);
+}
+
+function getOccupation() {
+  return results.occupation?.text || '';
+}
+function isPirate() {
+  const occ = getOccupation();
+  return occ === 'Pirate' || occ === 'Warlord' || occ === 'Yonko Crew';
+}
+function isMarine() {
+  return getOccupation() === 'Marine';
+}
+function isOther() {
+  return results.occupation && !isPirate() && !isMarine();
+}
+
+function getSpinId() {
+  // Dynamic sequence based on results
+  const done = Object.keys(results);
+  if (!done.includes('born'))       return 'born';
+  if (!done.includes('occupation')) return 'occupation';
+  if (!done.includes('race'))       return 'race';
+  if (!done.includes('dfUser'))     return 'dfUser';
+  if (results.dfUser?.value === true && !done.includes('dfType')) return 'dfType';
+  if (!done.includes('hakiUser'))   return 'hakiUser';
+  if (results.hakiUser?.value === 2 && !done.includes('hakiTypes')) return 'hakiTypes';
+  if (results.dfUser?.value === true && !done.includes('dfState')) return 'dfState';
+  if (results.hakiUser?.value > 0 && !done.includes('hakiState')) return 'hakiState';
+  if (!done.includes('stats'))      return 'stats';
+  if (isPirate()  && !done.includes('bounty'))       return 'bounty';
+  if (isMarine()  && !done.includes('marineRank'))   return 'marineRank';
+  if (isOther()   && !done.includes('rolePosition')) return 'rolePosition';
+  if (!done.includes('powerRank'))  return 'powerRank';
+  return null;
+}
+
+function getSpinNumber() {
+  const order = ['born','occupation','race','dfUser'];
+  if (results.dfUser?.value) order.push('dfType');
+  order.push('hakiUser');
+  if (results.hakiUser?.value === 2) order.push('hakiTypes');
+  if (results.dfUser?.value) order.push('dfState');
+  if (results.hakiUser?.value > 0) order.push('hakiState');
+  order.push('stats');
+  if (isPirate())      order.push('bounty');
+  else if (isMarine()) order.push('marineRank');
+  else if (isOther())  order.push('rolePosition');
+  order.push('powerRank');
+  const current = getSpinId();
+  return order.indexOf(current) + 1 + ' OF ' + order.length;
+}
+
+function updateUI() {
+  const id = getSpinId();
+  if (!id) { showFinal(); return; }
+  currentSpinDef = SPINS.find(s => s.id === id);
+  document.getElementById('spinTitle').textContent = currentSpinDef.title;
+  document.getElementById('stepLabel').textContent = 'SPIN ' + getSpinNumber();
+  drawWheel(currentSpinDef, currentAngle);
+  updateDots();
+}
+
+function updateDots() {
+  const allIds = ['born','occupation','race','dfUser','dfType','hakiUser','hakiTypes','dfState','hakiState','stats','bounty','marineRank','rolePosition','powerRank'];
+  const current = getSpinId();
+  const html = allIds.map(id => {
+    const def = SPINS.find(s => s.id === id);
+    if (!def) return '';
+    const done = results[id];
+    const active = id === current;
+    const cls = done ? 'done' : (active ? 'active' : '');
+    return `<div class="prog-dot ${cls}" title="${def.label}">${def.label.slice(0,2)}</div>`;
+  }).join('');
+  document.getElementById('progressDots').innerHTML = html;
+}
+
+// ─── Devil Fruit names per type ───
+const dfNames = {
+  'Paramecia': ['Gura Gura no Mi (Tremor)','Ope Ope no Mi (Op-Op)','Mero Mero no Mi (Love)','Bari Bari no Mi (Barrier)','Doku Doku no Mi (Venom)','Kage Kage no Mi (Shadow)','Sube Sube no Mi (Slip)','Baku Baku no Mi (Munch)','Noro Noro no Mi (Slow)','Ori Ori no Mi (Bind)'],
+  'Logia': ['Mera Mera no Mi (Flame)','Hie Hie no Mi (Ice)','Goro Goro no Mi (Thunder)','Suna Suna no Mi (Sand)','Yami Yami no Mi (Darkness)','Pika Pika no Mi (Light)','Numa Numa no Mi (Swamp)','Magu Magu no Mi (Magma)','Gasu Gasu no Mi (Gas)','Sui Sui no Mi (Water)'],
+  'Zoan': ['Neko Neko no Mi: Leopard','Inu Inu no Mi: Wolf','Uma Uma no Mi: Horse','Tori Tori no Mi: Eagle','Mushi Mushi no Mi: Rhinoceros Beetle','Hebi Hebi no Mi: Anaconda','Sara Sara no Mi: Axolotl','Ushi Ushi no Mi: Bison','Zou Zou no Mi: Elephant','Kumo Kumo no Mi: Spider'],
+  'Ancient Zoan': ['Ryu Ryu no Mi: Allosaurus','Ryu Ryu no Mi: Brachiosaurus','Ryu Ryu no Mi: Pteranodon','Ryu Ryu no Mi: Triceratops','Ryu Ryu no Mi: Spinosaurus','Ryu Ryu no Mi: Pachycephalosaurus','Kumo Kumo no Mi: Rosamygale','Zou Zou no Mi: Mammoth','Tori Tori no Mi: Archaeopteryx','Gyuku Gyuku no Mi: Megalodon'],
+  'Mythical Zoan': ['Hito Hito no Mi: Nika (Sun God)','Tori Tori no Mi: Phoenix','Inu Inu no Mi: Okuchi no Makami (Wolf God)','Uo Uo no Mi: Seiryu (Azure Dragon)','Hito Hito no Mi: Daibutsu (Great Buddha)','Hebi Hebi no Mi: Yamata no Orochi','Batto Batto no Mi: Vampire','Tori Tori no Mi: Thunderbird','Neko Neko no Mi: Sphinx','Inu Inu no Mi: Raijuu'],
+  'Special Paramecia': ['Gomu Gomu no Mi (Rubber)','Yuki Yuki no Mi (Snow) [borderline]','Mochi Mochi no Mi (Mochi)','Chiyu Chiyu no Mi (Heal)','Woshu Woshu no Mi (Wash)','Hana Hana no Mi (Bloom)','Tama Tama no Mi (Egg-Shell)','Shibo Shibo no Mi (Wring)'],
+};
+
+function pickDfName(type) {
+  const list = dfNames[type] || dfNames['Paramecia'];
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function doSpin() {
+  if (spinning) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('spinResultBanner').style.display = 'none';
+  document.getElementById('resultCard').classList.remove('visible');
+
+  const segs = currentSpinDef.segments;
+  const extraSpins = (6 + Math.floor(Math.random() * 5)) * 2 * Math.PI;
+  const target = Math.random() * 2 * Math.PI;
+  const totalRot = extraSpins + target;
+  const duration = 3500 + Math.random() * 1000;
+  const startTime = performance.now();
+  const startAngle = currentAngle;
+
+  function ease(t) {
+    return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+  }
+
+  function frame(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    currentAngle = startAngle + totalRot * ease(progress);
+    drawWheel(currentSpinDef, currentAngle);
+    if (progress < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      spinning = false;
+      onSpinEnd(currentSpinDef, currentAngle, segs);
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function onSpinEnd(def, angle, segs) {
+  const arc = (2 * Math.PI) / segs.length;
+  // pointer at top = -π/2, wheel rotated by angle
+  // which segment is under pointer?
+  const normalized = (((-angle % (2*Math.PI)) + 2*Math.PI)) % (2*Math.PI);
+  const idx = Math.floor(normalized / arc) % segs.length;
+  const seg = segs[idx];
+
+  // Store result
+  let res = { text: seg.text, emoji: seg.emoji, value: seg.value, color: seg.color };
+
+  // Special: if dfType, auto-pick a fruit name
+  if (def.id === 'dfType') {
+    res.dfName = pickDfName(seg.text);
+  }
+  // Special: if hakiUser === 1, pick which haki
+  if (def.id === 'hakiUser' && seg.value === 1) {
+    const hakiOptions = ['Observation Haki','Armament Haki','Conqueror\'s Haki'];
+    res.singleHaki = hakiOptions[Math.floor(Math.random() * hakiOptions.length)];
+  }
+  if (def.id === 'stats') {
+    res.stats = seg.stats;
+  }
+  if (def.id === 'bounty')       { res.tier = seg.tier; }
+  if (def.id === 'marineRank')   { res.tier = seg.tier; }
+  if (def.id === 'rolePosition') { res.tier = seg.tier; }
+  if (def.id === 'powerRank')    { res.desc = seg.desc; }
+
+  results[def.id] = res;
+
+  // Show banner
+  const banner = document.getElementById('spinResultBanner');
+  banner.textContent = seg.emoji + '  ' + seg.text + '  ' + seg.emoji;
+  banner.style.color = seg.color;
+  banner.style.display = 'block';
+
+  confettiBurst(seg.color);
+
+  // Show rolling summary card
+  showRollingCard();
+
+  // Check if we need extra spin (dfType auto-skip if no df)
+  const next = getSpinId();
+  if (next) {
+    document.getElementById('spinBtn').disabled = false;
+    updateUI();
+  } else {
+    setTimeout(showFinal, 800);
+  }
+}
+
+// ─── Rolling result card ───
+function showRollingCard() {
+  const card = document.getElementById('resultCard');
+  let html = '';
+
+  const label = k => ({ born:'Origin', occupation:'Occupation', race:'Race', dfUser:'Devil Fruit?', dfType:'Fruit Type', dfName:'Fruit Name', hakiUser:'Haki Count', hakiTypes:'Haki Types', dfState:'DF Mastery', hakiState:'Haki Mastery', stats:'Stats', bounty:'Bounty', marineRank:'Marine Rank', rolePosition:'Position', powerRank:'Power Rank' }[k] || k);
+  const badge = (txt, cls) => `<span class="badge badge-${cls}">${txt}</span>`;
+
+  for (const [k, v] of Object.entries(results)) {
+    html += `<div class="result-row"><span class="result-key">${label(k)}</span><span class="result-val">`;
+    if (k === 'stats') {
+      html += statMini(v.stats, v.text);
+    } else if (k === 'dfUser') {
+      html += v.value ? badge('✅ YES','red') : badge('❌ NO','blue');
+    } else if (k === 'hakiUser') {
+      html += badge(v.text, v.value > 0 ? 'gold' : 'blue');
+    } else if (k === 'hakiTypes') {
+      html += v.value.map(h => badge(h,'teal')).join(' ');
+    } else if (k === 'dfType') {
+      html += badge(v.text, 'purple');
+    } else if (k === 'dfName') {
+      // skip (shown under dfType row)
+    } else if (k === 'bounty') {
+      html += badge('💰 ' + v.text + ' Berries', 'gold') + ` <span style="font-size:0.75rem;color:#aaa">${v.tier}</span>`;
+    } else if (k === 'marineRank') {
+      html += badge('⚓ ' + v.text, 'blue') + ` <span style="font-size:0.75rem;color:#aaa">${v.tier}</span>`;
+    } else if (k === 'rolePosition') {
+      html += badge(v.emoji + ' ' + v.text, 'teal') + ` <span style="font-size:0.75rem;color:#aaa">${v.tier}</span>`;
+    } else if (k === 'powerRank') {
+      const rankColors = {1:'blue',2:'blue',3:'teal',4:'green',5:'gold',6:'red',7:'gold'};
+      html += badge(v.emoji + ' ' + v.text, rankColors[v.value] || 'teal') + `<div style="font-size:0.73rem;color:rgba(253,245,220,0.6);margin-top:2px">${v.desc}</div>`;
+    } else {
+      html += `${v.emoji} ${v.text}`;
+    }
+    html += '</span></div>';
+    if (k === 'dfType' && results.dfType) {
+      html += `<div class="result-row"><span class="result-key">Fruit Name</span><span class="result-val">${badge(results.dfType.dfName,'purple')}</span></div>`;
+    }
+    if (k === 'hakiUser' && results.hakiUser?.singleHaki) {
+      html += `<div class="result-row"><span class="result-key">Haki Type</span><span class="result-val">${badge(results.hakiUser.singleHaki,'teal')}</span></div>`;
+    }
+  }
+
+  card.innerHTML = html;
+  card.classList.add('visible');
+}
+
+function statMini(s, label) {
+  const bars = [
+    { name:'Strength', val:s.str, color:'#e63946' },
+    { name:'Speed',    val:s.spd, color:'#2ec4b6' },
+    { name:'IQ',       val:s.iq,  color:'#9d4edd' },
+    { name:'Durability', val:s.dur, color:'#f4a261' },
+    { name:'Stamina',  val:s.sta, color:'#a7c957' },
+  ];
+  return `<div style="width:100%">${bars.map(b=>
+    `<div class="stat-bar-wrap">
+      <div class="stat-bar-label"><span>${b.name}</span><span>${b.val}/100</span></div>
+      <div class="stat-bar"><div class="stat-bar-fill" style="width:${b.val}%;background:${b.color}"></div></div>
+    </div>`
+  ).join('')}</div>`;
+}
+
+// ─── Final Summary ───
+function showFinal() {
+  document.getElementById('stage').style.display = 'none';
+  const fc = document.getElementById('finalCard');
+  fc.style.display = 'block';
+  fc.classList.add('visible');
+
+  let html = '';
+
+  const r = results;
+  const badge = (txt, cls) => `<span class="badge badge-${cls}">${txt}</span>`;
+
+  // Identity
+  html += `<div class="section-header">🌍 IDENTITY</div>`;
+  html += row('Origin', `${r.born?.emoji} ${r.born?.text}`);
+  html += row('Occupation', badge(r.occupation?.text, 'red'));
+  html += row('Race', badge(r.race?.text, 'teal'));
+
+  // Devil Fruit
+  html += `<hr class="final-divider">`;
+  html += `<div class="section-header">😈 DEVIL FRUIT</div>`;
+  if (r.dfUser?.value) {
+    html += row('Type', badge(r.dfType?.text, 'purple'));
+    html += row('Fruit Name', badge(r.dfType?.dfName, 'gold'));
+    html += row('Mastery', badge(r.dfState?.text, r.dfState?.text === 'Fully Awakened' || r.dfState?.text === 'Awakened' ? 'gold' : 'teal'));
+  } else {
+    html += row('Status', badge('No Devil Fruit – Can Swim!', 'blue'));
+  }
+
+  // Haki
+  html += `<hr class="final-divider">`;
+  html += `<div class="section-header">⚡ HAKI</div>`;
+  if (r.hakiUser?.value > 0) {
+    html += row('Haki Count', badge(r.hakiUser?.text, 'gold'));
+    if (r.hakiTypes) {
+      html += row('Types', r.hakiTypes.value.map(h => badge(h,'teal')).join(' '));
+    } else if (r.hakiUser?.singleHaki) {
+      html += row('Type', badge(r.hakiUser.singleHaki,'teal'));
+    } else {
+      html += row('Types', badge('All 3: Observation, Armament, Conqueror\'s','gold'));
+    }
+    html += row('Mastery', badge(r.hakiState?.text, r.hakiState?.text?.includes('Conqueror') || r.hakiState?.text?.includes('Supreme') ? 'gold' : 'teal'));
+  } else {
+    html += row('Status', badge('No Haki Mastered','blue'));
+  }
+
+  // Stats
+  html += `<hr class="final-divider">`;
+  html += `<div class="section-header">📊 STATS – ${r.stats?.text || ''}</div>`;
+  if (r.stats?.stats) {
+    const s = r.stats.stats;
+    const bars = [
+      { name:'Strength',   val:s.str, color:'#e63946' },
+      { name:'Speed',      val:s.spd, color:'#2ec4b6' },
+      { name:'IQ',         val:s.iq,  color:'#9d4edd' },
+      { name:'Durability', val:s.dur, color:'#f4a261' },
+      { name:'Stamina',    val:s.sta, color:'#a7c957' },
+    ];
+    html += bars.map(b => `
+      <div class="stat-bar-wrap">
+        <div class="stat-bar-label"><span>${b.name}</span><span style="color:${b.color};font-weight:800">${b.val}/100</span></div>
+        <div class="stat-bar"><div class="stat-bar-fill" style="width:0%;background:${b.color}" data-target="${b.val}"></div></div>
+      </div>
+    `).join('');
+  }
+
+  // Power level
+  if (r.stats?.stats) {
+    const s = r.stats.stats;
+    const total = s.str+s.spd+s.iq+s.dur+s.sta;
+    const tier = total > 420 ? 'Yonko Level' : total > 380 ? 'Admiral Level' : total > 340 ? 'Warlord Level' : total > 280 ? 'Vice Admiral Level' : 'Commander Level';
+    html += `<hr class="final-divider">`;
+    html += row('Overall Power', badge(`⚡ ${tier} (${total}/500)`, total > 420 ? 'gold' : total > 380 ? 'red' : 'teal'));
+  }
+
+  // Status Section — Bounty / Marine Rank / Role
+  html += `<hr class="final-divider">`;
+  html += `<div class="section-header">🎯 STATUS & RANK</div>`;
+  if (r.bounty) {
+    html += row('💰 Bounty', badge('💰 ' + r.bounty.text + ' Berries', 'gold'));
+    html += row('Threat Tier', badge(r.bounty.tier, 'red'));
+  }
+  if (r.marineRank) {
+    html += row('⚓ Marine Rank', badge('⚓ ' + r.marineRank.text, 'blue'));
+    html += row('Rank Tier', badge(r.marineRank.tier, 'teal'));
+  }
+  if (r.rolePosition) {
+    html += row('🗂 Position', badge(r.rolePosition.emoji + ' ' + r.rolePosition.text, 'teal'));
+    html += row('Rank Tier', badge(r.rolePosition.tier, 'green'));
+  }
+  if (r.powerRank) {
+    const rankColors = {1:'blue',2:'blue',3:'teal',4:'green',5:'gold',6:'red',7:'gold'};
+    html += row('⚡ Power Rank', badge(r.powerRank.emoji + ' ' + r.powerRank.text, rankColors[r.powerRank.value] || 'teal'));
+    html += `<div style="font-size:0.78rem;color:rgba(253,245,220,0.55);padding:2px 0 6px;text-align:right">${r.powerRank.desc}</div>`;
+  }
+
+  // IMU challenge
+  html += `<hr class="final-divider">`;
+  const canDefeat = r.hakiUser?.value === 3 && (r.dfUser?.value || true) && r.stats?.stats?.str >= 75 && r.powerRank?.value >= 6;
+  html += row('⚔ vs Imu-sama', badge(canDefeat ? '👑 STANDS A CHANCE!' : '💀 Train More First…', canDefeat ? 'gold' : 'red'));
+
+  document.getElementById('finalBody').innerHTML = html;
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.stat-bar-fill[data-target]').forEach(el => {
+      el.style.width = el.dataset.target + '%';
+    });
+  }, 200);
+}
+
+function row(key, val) {
+  return `<div class="result-row"><span class="result-key">${key}</span><span class="result-val">${val}</span></div>`;
+}
+
+// ─── Confetti ───
+function confettiBurst(color) {
+  const wrap = document.getElementById('confetti');
+  wrap.innerHTML = '';
+  const colors = [color, '#f5c842', '#fff', '#e63946', '#2ec4b6'];
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `
+      left: ${Math.random()*100}vw;
+      background: ${colors[Math.floor(Math.random()*colors.length)]};
+      width: ${6+Math.random()*10}px;
+      height: ${6+Math.random()*10}px;
+      border-radius: ${Math.random()>0.5?'50%':'2px'};
+      animation-delay: ${Math.random()*0.6}s;
+      animation-duration: ${2+Math.random()}s;
+      transform: rotate(${Math.random()*360}deg);
+    `;
+    wrap.appendChild(p);
+  }
+  setTimeout(() => wrap.innerHTML = '', 3500);
+}
+
+// ─── Restart ───
+function restart() {
+  results = {};
+  currentAngle = 0;
+  document.getElementById('finalCard').style.display = 'none';
+  document.getElementById('stage').style.display = 'flex';
+  document.getElementById('spinResultBanner').style.display = 'none';
+  document.getElementById('resultCard').classList.remove('visible');
+  document.getElementById('spinBtn').disabled = false;
+  updateUI();
+}
+
+// ─── INIT ───
+updateUI();
+</script>
+</body>
+</html>
